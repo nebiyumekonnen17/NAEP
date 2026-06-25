@@ -19,6 +19,10 @@ export interface ValidateWorkspaceOptions {
   definition?: WorkspaceDefinition;
 }
 
+export interface ReadWorkspaceManifestOptions {
+  rootPath: string;
+}
+
 export class WorkspaceEngine {
   async createWorkspace(options: CreateWorkspaceOptions): Promise<WorkspaceValidationResult> {
     const definition = options.definition ?? NAEP_WORKSPACE_DEFINITION;
@@ -34,6 +38,12 @@ export class WorkspaceEngine {
       rootPath: options.rootPath,
       definition
     });
+  }
+
+  async readManifest(options: ReadWorkspaceManifestOptions) {
+    const manifestPath = join(options.rootPath, 'naep.json');
+    const content = await readFile(manifestPath, 'utf8');
+    return parseManifest(content);
   }
 
   async validateWorkspace(options: ValidateWorkspaceOptions): Promise<WorkspaceValidationResult> {
