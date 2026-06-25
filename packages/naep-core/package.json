@@ -1,0 +1,25 @@
+{
+  "name": "@naep/core",
+  "version": "1.0.0-alpha.2",
+  "description": "Core platform logic for the Nebiyu AI Engineering Platform",
+  "license": "Apache-2.0",
+  "author": "Nebiyu Mekonnen",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

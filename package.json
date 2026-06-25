@@ -12,7 +12,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @naep/cli",
+    "build": "npm run build -w @naep/core && npm run build -w @naep/cli",
     "doctor": "npm run doctor -w @naep/cli"
   }
 }
