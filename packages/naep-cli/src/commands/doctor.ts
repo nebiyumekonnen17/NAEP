@@ -1,63 +1,33 @@
+import { WorkspaceEngine } from '@naep/core';
 import { Command } from 'commander';
-import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-
-type CheckResult = {
-  name: string;
-  ok: boolean;
-  detail: string;
-};
-
-function checkPath(name: string, relativePath: string): CheckResult {
-  const fullPath = resolve(process.cwd(), relativePath);
-
-  return {
-    name,
-    ok: existsSync(fullPath),
-    detail: fullPath,
-  };
-}
 
 export function doctorCommand(): Command {
   return new Command('doctor')
     .description('Check the health of the NAEP workspace')
-    .action(() => {
-      const checks: CheckResult[] = [
-        checkPath('Workspace README', '../../README.md'),
-        checkPath('Packages folder', '../../packages'),
-        checkPath('Projects folder', '../../projects'),
-        checkPath('Templates folder', '../../templates'),
-        checkPath('Standards folder', '../../standards'),
-        checkPath('Governance folder', '../../governance'),
-        checkPath('Runtime folder', '../../runtime'),
-        checkPath('Kernel folder', '../../kernel'),
-        checkPath('Knowledge folder', '../../knowledge'),
-        checkPath('Docs folder', '../../docs'),
-        checkPath('Playbooks folder', '../../playbooks'),
-        checkPath('Tools folder', '../../tools'),
-        checkPath('Config folder', '../../config'),
-        checkPath('Memory folder', '../../memory'),
-      ];
+    .argument('[path]', 'Workspace path', '.')
+    .action(async (workspacePath: string) => {
+      const rootPath = resolve(process.cwd(), workspacePath);
+      const engine = new WorkspaceEngine();
 
       console.log('\nNAEP Doctor');
-      console.log('Version: 1.0.0-alpha.1\n');
+      console.log('Version: 1.0.0-alpha.2');
+      console.log(`Workspace: ${rootPath}\n`);
 
-      for (const check of checks) {
-        const icon = check.ok ? '✅' : '❌';
-        console.log(`${icon} ${check.name}`);
-        console.log(`   ${check.detail}`);
-      }
+      const result = await engine.validateWorkspace({ rootPath });
 
-      const failed = checks.filter((check) => !check.ok);
+      if (result.status === 'invalid') {
+        for (const issue of result.issues) {
+          console.log(`❌ ${issue.path}`);
+          console.log(`   ${issue.message}`);
+        }
 
-      console.log('');
-
-      if (failed.length > 0) {
-        console.error(`NAEP doctor found ${failed.length} issue(s).`);
+        console.log('');
+        console.error(`NAEP doctor found ${result.issues.length} issue(s).`);
         process.exitCode = 1;
         return;
       }
 
-      console.log('NAEP workspace looks healthy.');
+      console.log('✅ NAEP workspace looks healthy.');
     });
 }
