@@ -21,6 +21,10 @@ export const NAEP_WORKSPACE_DEFINITION: WorkspaceDefinition = {
     {
       path: 'README.md',
       required: true
+    },
+    {
+      path: 'naep.json',
+      required: true
     }
   ]
 };

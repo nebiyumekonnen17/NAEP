@@ -1,6 +1,8 @@
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { NAEP_WORKSPACE_DEFINITION } from './definition.js';
+import { DEFAULT_WORKSPACE_MANIFEST } from './manifest.js';
+import { parseManifest, serializeManifest } from './manifest-serializer.js';
 import type {
   WorkspaceDefinition,
   WorkspaceValidationIssue,
@@ -26,6 +28,7 @@ export class WorkspaceEngine {
     }
 
     await this.ensureReadme(options.rootPath, definition);
+    await this.ensureManifest(options.rootPath);
 
     return this.validateWorkspace({
       rootPath: options.rootPath,
@@ -61,6 +64,8 @@ export class WorkspaceEngine {
       }
     }
 
+    await this.validateManifest(options.rootPath, issues);
+
     return {
       status: issues.length === 0 ? 'valid' : 'invalid',
       issues
@@ -84,6 +89,41 @@ Version: ${definition.version}
 `,
       'utf8'
     );
+  }
+
+  private async ensureManifest(rootPath: string): Promise<void> {
+    const manifestPath = join(rootPath, 'naep.json');
+
+    if (await this.exists(manifestPath)) {
+      return;
+    }
+
+    await writeFile(
+      manifestPath,
+      serializeManifest(DEFAULT_WORKSPACE_MANIFEST),
+      'utf8'
+    );
+  }
+
+  private async validateManifest(
+    rootPath: string,
+    issues: WorkspaceValidationIssue[]
+  ): Promise<void> {
+    const manifestPath = join(rootPath, 'naep.json');
+
+    if (!(await this.exists(manifestPath))) {
+      return;
+    }
+
+    try {
+      const content = await readFile(manifestPath, 'utf8');
+      parseManifest(content);
+    } catch (error) {
+      issues.push({
+        path: 'naep.json',
+        message: error instanceof Error ? error.message : 'Workspace manifest is invalid.'
+      });
+    }
   }
 
   private async exists(path: string): Promise<boolean> {
